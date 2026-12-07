@@ -6,6 +6,18 @@
 <c:set var="useExcel" value="${not sessionScope.settingRequired or (sessionScope.isHiddenManager ? sessionScope.constructionSetting.useAdminExcel : sessionScope.constructionSetting.useGuestExcel)}" />
 <style>
 	.pdfColHidden { display: none !important; }
+	/* 기기별 Excel/PDF 버튼 셀 간격 축소 */
+	td div[style*="gap:4px"] { gap: 2px !important; }
+	td div[style*="gap:4px"] > .printBtn { width: 78px !important; font-size: 11px !important; }
+	td div[style*="gap:4px"] > .printBtn[onclick*="exportDeviceExcel"]::before {
+		content: "";
+		display: inline-block;
+		width: 11px;
+		height: 11px;
+		margin-right: 4px;
+		vertical-align: -1px;
+		background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M6 2h9l5 5v15H6V2z' stroke='%23fff' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M15 2v5h5' stroke='%23fff' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;
+	}
 	.popup-bg {
 	  position: fixed;
 	  top: 0; left: 0;
@@ -647,6 +659,16 @@ function exportDevicePdf(conId, machineNumber){
 	}, 60);
 }
 
+// Excel: 호기별 기록지 출력
+function exportDeviceExcel(conId, machineNumber){
+	if(conId <= 0 || !machineNumber){
+		alert('에러가 발생했습니다.');
+		return;
+	}
+	location.href = '${pageContext.request.contextPath}/report/download/excel?constructionIdx='
+		+ encodeURIComponent(conId) + '&machineNumber=' + encodeURIComponent(machineNumber);
+}
+
 function formCheck(){
 	//숫자와 문자 포함 형태의 6~12자리 이내의 암호 정규식
 	var passwordRegex = /^[A-Za-z0-9]{6,12}$/;
@@ -1248,7 +1270,7 @@ function changeSpareDevice(targetId, changeId, constructionIdx){
 							<th style="width: 12%; font-size: 15px;">연락처</th>
 							<th style="width: 9%; font-size: 15px;">시작일</th>
 							<th style="width: 10%; font-size: 15px;">종료일</th>
-							<th class="${useExcel ? '' : 'pdfColHidden'}" style="width: 6%; font-size: 15px;">PDF</th>
+							<th class="${useExcel ? '' : 'pdfColHidden'}" style="width: 10%; font-size: 15px;">출력</th>
 							<c:choose>
 								<c:when test="${sessionInfo.role == 0}">
 									<th style="width: 5%; font-size: 15px;">정보변경</th>
@@ -1302,7 +1324,7 @@ function changeSpareDevice(targetId, changeId, constructionIdx){
 										<td>${domain.endDate}</td>
 										<td class="${useExcel ? '' : 'pdfColHidden'}">
 											<c:if test="${useExcel}">
-												<div class="printBtn" onclick="javascript:exportDevicePdf(${domain.constructionIdx}, '${domain.machineNumber}');" style="background:#c8102e;width:100px;height:25px;line-height:25px;margin:0 auto;padding:0;box-sizing:border-box;font-size:12px;border-radius:5px;color:#fff;text-align:center;cursor:pointer;white-space:nowrap;"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" style="vertical-align:-1px;margin-right:4px;"><path d="M6 2h9l5 5v15H6V2z" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M15 2v5h5" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>PDF 출력</div>
+														<div style="display:flex;gap:4px;justify-content:center;white-space:nowrap;"><div class="printBtn" onclick="javascript:exportDeviceExcel(${domain.constructionIdx}, '${domain.machineNumber}');" style="background:#258348;width:100px;height:25px;line-height:25px;margin:0;padding:0;box-sizing:border-box;font-size:12px;border-radius:5px;color:#fff;text-align:center;cursor:pointer;">엑셀 출력</div><div class="printBtn" onclick="javascript:exportDevicePdf(${domain.constructionIdx}, '${domain.machineNumber}');" style="background:#c8102e;width:100px;height:25px;line-height:25px;margin:0;padding:0;box-sizing:border-box;font-size:12px;border-radius:5px;color:#fff;text-align:center;cursor:pointer;white-space:nowrap;"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" style="vertical-align:-1px;margin-right:4px;"><path d="M6 2h9l5 5v15H6V2z" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M15 2v5h5" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>PDF 출력</div></div>
 											</c:if>
 										</td>
 										<td><div class="tableChange" onclick="javascript:onClickChangeInfo('${domain.id}');">정보변경</div></td>
@@ -1359,7 +1381,7 @@ function changeSpareDevice(targetId, changeId, constructionIdx){
 										<td>${domain.endDate}</td>
 										<td class="${useExcel ? '' : 'pdfColHidden'}">
 											<c:if test="${useExcel}">
-												<div class="printBtn" onclick="javascript:exportDevicePdf(${domain.constructionIdx}, '${domain.machineNumber}');" style="background:#c8102e;width:100px;height:25px;line-height:25px;margin:0 auto;padding:0;box-sizing:border-box;font-size:12px;border-radius:5px;color:#fff;text-align:center;cursor:pointer;white-space:nowrap;"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" style="vertical-align:-1px;margin-right:4px;"><path d="M6 2h9l5 5v15H6V2z" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M15 2v5h5" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>PDF 출력</div>
+														<div style="display:flex;gap:4px;justify-content:center;white-space:nowrap;"><div class="printBtn" onclick="javascript:exportDeviceExcel(${domain.constructionIdx}, '${domain.machineNumber}');" style="background:#258348;width:100px;height:25px;line-height:25px;margin:0;padding:0;box-sizing:border-box;font-size:12px;border-radius:5px;color:#fff;text-align:center;cursor:pointer;">엑셀 출력</div><div class="printBtn" onclick="javascript:exportDevicePdf(${domain.constructionIdx}, '${domain.machineNumber}');" style="background:#c8102e;width:100px;height:25px;line-height:25px;margin:0;padding:0;box-sizing:border-box;font-size:12px;border-radius:5px;color:#fff;text-align:center;cursor:pointer;white-space:nowrap;"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" style="vertical-align:-1px;margin-right:4px;"><path d="M6 2h9l5 5v15H6V2z" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M15 2v5h5" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>PDF 출력</div></div>
 											</c:if>
 										</td>
 										<%-- <td><a href="javascript:doDelete('${domain.id}')">[삭제]</a></td> --%>
@@ -1405,7 +1427,7 @@ function changeSpareDevice(targetId, changeId, constructionIdx){
 										<td>${domain.endDate}</td>
 										<td class="${useExcel ? '' : 'pdfColHidden'}">
 											<c:if test="${useExcel}">
-												<div class="printBtn" onclick="javascript:exportDevicePdf(${domain.constructionIdx}, '${domain.machineNumber}');" style="background:#c8102e;width:100px;height:25px;line-height:25px;margin:0 auto;padding:0;box-sizing:border-box;font-size:12px;border-radius:5px;color:#fff;text-align:center;cursor:pointer;white-space:nowrap;"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" style="vertical-align:-1px;margin-right:4px;"><path d="M6 2h9l5 5v15H6V2z" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M15 2v5h5" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>PDF 출력</div>
+								<div style="display:flex;gap:4px;justify-content:center;white-space:nowrap;"><div class="printBtn" onclick="javascript:exportDeviceExcel(${domain.constructionIdx}, '${domain.machineNumber}');" style="background:#258348;width:100px;height:25px;line-height:25px;margin:0;padding:0;box-sizing:border-box;font-size:12px;border-radius:5px;color:#fff;text-align:center;cursor:pointer;">엑셀 출력</div><div class="printBtn" onclick="javascript:exportDevicePdf(${domain.constructionIdx}, '${domain.machineNumber}');" style="background:#c8102e;width:100px;height:25px;line-height:25px;margin:0;padding:0;box-sizing:border-box;font-size:12px;border-radius:5px;color:#fff;text-align:center;cursor:pointer;white-space:nowrap;"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" style="vertical-align:-1px;margin-right:4px;"><path d="M6 2h9l5 5v15H6V2z" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M15 2v5h5" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>PDF 출력</div></div>
 											</c:if>
 										</td>
 									</tr>

@@ -66,7 +66,7 @@
         <where>
         	1=1
         	<if test="param.machineNumber != null and param.machineNumber != ''">
-       			and AA.machineNumber = #{param.machineNumber}
+        			and AA.deviceIdx IN (SELECT id FROM TB_DEVICE WHERE machineNumber = #{param.machineNumber})
        		</if>
      		<if test="param.currentDateTime != null and param.currentDateTime != ''">
        			and AA.currentDateTime = #{param.currentDateTime}
@@ -2648,7 +2648,7 @@
 					AND IF((SELECT usePileType FROM TB_DUPLICATE_CHECK_CONFIG WHERE (deviceIdx=0 AND constructionIdx=#{param.constructionIdx}) OR (deviceIdx=0 AND constructionIdx=0) ORDER BY constructionIdx!=0 DESC LIMIT 1), AA.pileType, '') = CC.pileTypeKey
 					AND IF((SELECT useMethod FROM TB_DUPLICATE_CHECK_CONFIG WHERE (deviceIdx=0 AND constructionIdx=#{param.constructionIdx}) OR (deviceIdx=0 AND constructionIdx=0) ORDER BY constructionIdx!=0 DESC LIMIT 1), AA.method, '') = CC.methodKey
 		    <include refid="allExcelCondition"/>
-		    	AND AA.deviceIdx = ${param.id}
+		    	<if test="param.machineNumber == null or param.machineNumber == ''">AND AA.deviceIdx = ${param.id}</if>
 		    ORDER BY AA.machineNumber , AA.createDate ASC
     </select> 
     
@@ -2861,7 +2861,7 @@
 					AND IF((SELECT usePileType FROM TB_DUPLICATE_CHECK_CONFIG WHERE (deviceIdx=0 AND constructionIdx=#{param.constructionIdx}) OR (deviceIdx=0 AND constructionIdx=0) ORDER BY constructionIdx!=0 DESC LIMIT 1), AA.pileType, '') = CC.pileTypeKey
 					AND IF((SELECT useMethod FROM TB_DUPLICATE_CHECK_CONFIG WHERE (deviceIdx=0 AND constructionIdx=#{param.constructionIdx}) OR (deviceIdx=0 AND constructionIdx=0) ORDER BY constructionIdx!=0 DESC LIMIT 1), AA.method, '') = CC.methodKey
 		    <include refid="allExcelCondition"/>
-		    	AND AA.deviceIdx = ${param.id}
+		    	<if test="param.machineNumber == null or param.machineNumber == ''">AND AA.deviceIdx = ${param.id}</if>
 		    ORDER BY AA.machineNumber , AA.createDate ASC
     </select> 
     
@@ -3062,7 +3062,7 @@
 					AND IF((SELECT usePileType FROM TB_DUPLICATE_CHECK_CONFIG WHERE (deviceIdx=0 AND constructionIdx=#{param.constructionIdx}) OR (deviceIdx=0 AND constructionIdx=0) ORDER BY constructionIdx!=0 DESC LIMIT 1), AA.pileType, '') = CC.pileTypeKey
 					AND IF((SELECT useMethod FROM TB_DUPLICATE_CHECK_CONFIG WHERE (deviceIdx=0 AND constructionIdx=#{param.constructionIdx}) OR (deviceIdx=0 AND constructionIdx=0) ORDER BY constructionIdx!=0 DESC LIMIT 1), AA.method, '') = CC.methodKey
 		    <include refid="allExcelCondition"/>
-		    	AND AA.deviceIdx = ${param.id}
+		    	<if test="param.machineNumber == null or param.machineNumber == ''">AND AA.deviceIdx = ${param.id}</if>
 		    ORDER BY AA.machineNumber , AA.createDate ASC
     </select> 
     
@@ -3260,7 +3260,7 @@
 					AND IF((SELECT usePileType FROM TB_DUPLICATE_CHECK_CONFIG WHERE (deviceIdx=0 AND constructionIdx=#{param.constructionIdx}) OR (deviceIdx=0 AND constructionIdx=0) ORDER BY constructionIdx!=0 DESC LIMIT 1), AA.pileType, '') = CC.pileTypeKey
 					AND IF((SELECT useMethod FROM TB_DUPLICATE_CHECK_CONFIG WHERE (deviceIdx=0 AND constructionIdx=#{param.constructionIdx}) OR (deviceIdx=0 AND constructionIdx=0) ORDER BY constructionIdx!=0 DESC LIMIT 1), AA.method, '') = CC.methodKey
 		    <include refid="allExcelCondition"/>
-		    	AND AA.deviceIdx = ${param.id}
+		    	<if test="param.machineNumber == null or param.machineNumber == ''">AND AA.deviceIdx = ${param.id}</if>
 		    ORDER BY AA.machineNumber , AA.createDate ASC
     </select> 
     
@@ -4448,7 +4448,14 @@
 			TB_CONSTRUCTION A, TB_DEVICE B , 
 				(SELECT * 
 				   FROM TB_REPORT AA 
-				   <include refid="allExcelCondition"/> AND AA.deviceIdx = #{param.id} AND AA.isDel = 0 ) C , TB_PENETRATION D 
+				   <include refid="allExcelCondition"/>
+				   <choose>
+				   	<when test="param.machineNumber != null and param.machineNumber != ''">
+				   		AND AA.deviceIdx IN (SELECT id FROM TB_DEVICE WHERE constructionIdx = #{param.constructionIdx} AND machineNumber = #{param.machineNumber})
+				   	</when>
+				   	<otherwise>AND AA.deviceIdx = #{param.id}</otherwise>
+				   </choose>
+				   AND AA.isDel = 0 ) C , TB_PENETRATION D
 			WHERE A.id = B.constructionIdx
 			AND B.id = C.deviceIdx
 			AND C.id = D.reportIdx
