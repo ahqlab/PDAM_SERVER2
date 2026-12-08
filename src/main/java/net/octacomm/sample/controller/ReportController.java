@@ -43,6 +43,7 @@ import net.octacomm.sample.dao.mapper.OriginReportMapper;
 import net.octacomm.sample.dao.mapper.PenetrationMapper;
 import net.octacomm.sample.dao.mapper.PieceMapper;
 import net.octacomm.sample.dao.mapper.ReportMapper;
+import net.octacomm.sample.dao.mapper.UserMapper;
 import net.octacomm.sample.domain.Construction;
 import net.octacomm.sample.domain.ConstructionSetting;
 import net.octacomm.sample.domain.Device;
@@ -91,6 +92,9 @@ public class ReportController{
 	@Autowired
 	protected ConstructionMapper constructionMapper;
 	
+	@Autowired
+	private UserMapper userMapper;
+
 	@Autowired
 	private ExcelSignroomMapper excelSignroomMapper;
 	
@@ -424,12 +428,18 @@ public class ReportController{
 		return "수정";
 	}
 
-	// 수정자 표시 추가 (TB_HISTORY.userId로 구분)
+	// 이력의 userId로 로그인 계정 name을 조회해 표시
 	private String historyModifierLabel(String userId) {
-		if ("admin".equalsIgnoreCase(userId) || "yujin".equalsIgnoreCase(userId) || "jiyun".equalsIgnoreCase(userId) || "hjlee".equalsIgnoreCase(userId)) {
-			return "슈퍼관리자";
+		if (userId == null || userId.trim().isEmpty()) {
+			return "";
 		}
-		return "관리자";
+		Construction userParam = new Construction();
+		userParam.setUserId(userId);
+		Construction user = userMapper.getUser(userParam);
+		if (user != null && user.getName() != null && !user.getName().trim().isEmpty()) {
+			return user.getName();
+		}
+		return userId;
 	}
 
 	/**
