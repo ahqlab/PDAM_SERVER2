@@ -148,6 +148,9 @@ public class ReportController{
 		totalConstruction = mapper.getCount(param);
 		
 		List<ReportOneLine> domainList = extensivePileUsage == 0 ? mapper.getReportOneLineListByParam(page.getStartRow(), page.getPageSize(), param) : mapper.getReportOneLineExtensivePileUsageListByParam(page.getStartRow(), page.getPageSize(), param);
+		List<ReportOneLine> summaryList = extensivePileUsage == 0
+				? mapper.getReportOneLineListByParam(0, Integer.MAX_VALUE, param)
+				: mapper.getReportOneLineExtensivePileUsageListByParam(0, Integer.MAX_VALUE, param);
 		if (param.getDuplicateFilter() != null && !param.getDuplicateFilter().trim().isEmpty()) {
 			List<ReportOneLine> allReports = extensivePileUsage == 0
 					? mapper.getReportOneLineListByParam(0, Integer.MAX_VALUE, param)
@@ -165,6 +168,7 @@ public class ReportController{
 			int from = Math.min(page.getStartRow(), filtered.size());
 			int to = Math.min(from + page.getPageSize(), filtered.size());
 			domainList = filtered.subList(from, to);
+			summaryList = filtered;
 		}
 		
 		int rownum = (totalCount + 1) - page.getStartRow();
@@ -213,6 +217,7 @@ public class ReportController{
 		model.addAttribute("param", param);
 		model.addAttribute("page", page);
 		model.addAttribute("domainList", domainList);
+		model.addAttribute("summaryList", summaryList);
 		model.addAttribute("isBig", isBig);
 		model.addAttribute("extensivePileUsage", extensivePileUsage);
 		addOptionalColumnFlags(model, domainList);
