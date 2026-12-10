@@ -64,6 +64,8 @@ public class Construction implements Domain{
 
 	// 공삭공 데이터가 저장된 현장 여부(공삭공 데이터가 있으면 v3 현장)
 	private int v3DataYn;
+	// 공정률
+	private int processRate;
 }
 
 

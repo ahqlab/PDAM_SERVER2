@@ -46,6 +46,17 @@
 	  margin: 0;
 	}
 
+	.report-summary-scroll { width: 100%; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; margin: 18px 0 20px; }
+	.report-summary-table { width: 100%; min-width: 760px; margin: 0; border-collapse: collapse; table-layout: fixed; text-align: center; font-size: 13px; }
+	.report-summary-table th, .report-summary-table td { border: 1px solid #cfd5da; height: 38px; padding: 6px 4px; font-weight: 700; box-sizing: border-box; }
+	.report-summary-table th { background: #f4f6f8; }
+	.report-summary-table td { background: #fff; color: #222; }
+	@media screen and (max-width: 767px) {
+		.report-summary-scroll { margin: 12px 0 14px; }
+		.report-summary-table { min-width: 680px; font-size: 11px; }
+		.report-summary-table th, .report-summary-table td { height: 30px; padding: 4px 2px; line-height: 1.15; white-space: nowrap; }
+	}
+
 	.duplicate-device-search { display: flex; align-items: flex-start; justify-content: flex-end; gap: 9px; margin: 0 0 10px; }
 	.duplicate-device-search > label { font-weight: 700; white-space: nowrap; padding-top: 6px; }
 	.duplicate-device-checkboxes { display: flex; flex-wrap: wrap; gap: 6px 12px; max-width: 75%; }
@@ -549,6 +560,7 @@
 	    getExcelSignInfo();
 	    calcIntrusionFromSprCol1();
 	    initReportStickyScrollbar();
+		updateReportSummary();
 
 	    var activeFilters = '<c:out value="${param.duplicateFilter}"/>'.split(',');
 	    $('.report-filter-check').each(function() {
@@ -632,6 +644,34 @@
 		window.addEventListener('resize', function() { updateStickyScrollbar(true); });
 		updateStickyScrollbar(true);
 	}
+
+	function reportSummaryNumber(value) { var n = parseFloat(String(value == null ? '' : value).replace(/,/g, '').trim()); return isFinite(n) ? n : 0; }
+	function formatReportSummaryNumber(value) { return (Math.round(value * 1000) / 1000).toLocaleString('ko-KR', {minimumFractionDigits: 0, maximumFractionDigits: 3}); }
+	function escapeReportSummaryText(value) { return String(value).replace(/[&<>"']/g, function(ch) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]; }); }
+	function updateReportSummary() {
+		var groups = {};
+		$('.report-summary-source').each(function() {
+			var $source = $(this), device = ($source.attr('data-device') || '').trim();
+			if (reportSummaryNumber($source.attr('data-deleted')) === 1) return;
+			if (!device) device = '미지정';
+			if (!groups[device]) groups[device] = { construction: 0, fileLength: 0, connect: 0, drilling: 0, intrusion: 0, balance: 0, gongSac: 0 };
+			var s = groups[device];
+			s.construction++;
+			s.fileLength += reportSummaryNumber($source.attr('data-file-length'));
+			s.connect += reportSummaryNumber($source.attr('data-connect'));
+			s.drilling += reportSummaryNumber($source.attr('data-drilling'));
+			s.intrusion += reportSummaryNumber($source.attr('data-intrusion'));
+			s.balance += reportSummaryNumber($source.attr('data-balance'));
+			s.gongSac += reportSummaryNumber($source.attr('data-gong-sac'));
+		});
+		var $body = $('#reportSummaryBody').empty();
+		Object.keys(groups).sort().forEach(function(device) {
+			var s = groups[device];
+			$body.append('<tr><td>' + escapeReportSummaryText(device) + '</td><td>' + formatReportSummaryNumber(s.construction) + '</td><td>' + formatReportSummaryNumber(s.fileLength) + '</td><td>' + formatReportSummaryNumber(s.connect) + '</td><td>' + formatReportSummaryNumber(s.drilling) + '</td><td>' + formatReportSummaryNumber(s.intrusion) + '</td><td>' + formatReportSummaryNumber(s.balance) + '</td><td>' + formatReportSummaryNumber(s.gongSac) + '</td></tr>');
+		});
+		if (!$body.children().length) $body.append('<tr><td colspan="8">합산할 기록이 없습니다.</td></tr>');
+	}
+	$(document).on('input change', '#reportTable input', updateReportSummary);
 
 	function calcIntrusionFromSprCol1() {
 		if ('${param.constructionIdx}' != '1823' && '${sessionInfo.constructionIdx}' != '1823') return;
@@ -3816,11 +3856,11 @@
 								
 							
 							
-							<td>${domain.totalConnectWidth}</td>
+							<td class="report-total-connect-width">${domain.totalConnectWidth}</td>
 							<td>
-								${domain.connectLength}
+								<span class="report-connect-length">${domain.connectLength}</span>
 							</td>
-							<td>
+							<td class="report-balance">
 								<c:choose>
 									<c:when test="${param.constructionIdx == 1004}">
 										<c:set var="calDrillingDepth" value="${domain.drillingDepth}"/>
@@ -3879,7 +3919,7 @@
 									</c:otherwise>
 								</c:choose>
 							</td>
-							<td>
+							<td class="report-gong-sac">
 								<input type="hidden" class="report-stored-gong-sac" value="${fn:escapeXml(domain.storedGongSac)}" />
 								<c:choose>
 									<c:when test="${sessionInfo.constructionIdx == 783 or param.constructionIdx == 783}">
@@ -4368,6 +4408,13 @@
 			</c:choose>
 		</c:when>
 	</c:choose>
+	<div style="display:none;"> <c:forEach var="summary" items="${summaryList}"><span class="report-summary-source"
+		data-device="${fn:escapeXml(summary.machineNumber)}" data-deleted="${summary.isDel}" data-file-length="${summary.totalConnectWidth}"
+		data-connect="${summary.connectLength}" data-drilling="${summary.drillingDepth}" data-intrusion="${summary.intrusionDepth}"
+		data-balance="${summary.balance}" data-gong-sac="${summary.gongSac}"></span></c:forEach></div>
+	<div class="report-summary-scroll"><table class="report-summary-table" aria-label="호기별 기록지 합계"><thead><tr>
+		<th>호기</th><th>시공 합계</th><th>파일길이 합계</th><th>이음 개소 합계</th><th>천공깊이 합계</th><th>관입깊이 합계</th><th>잔량 합계</th><th>공삭공 합계</th>
+	</tr></thead><tbody id="reportSummaryBody"></tbody></table></div>
 			<c:choose>
 				<c:when test="${sessionInfo.role == 0}"> <!-- 슈퍼관리자 -->
 					<div class="tableCArea">

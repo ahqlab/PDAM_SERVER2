@@ -43,6 +43,7 @@ import net.octacomm.sample.dao.mapper.OriginReportMapper;
 import net.octacomm.sample.dao.mapper.PenetrationMapper;
 import net.octacomm.sample.dao.mapper.PieceMapper;
 import net.octacomm.sample.dao.mapper.ReportMapper;
+import net.octacomm.sample.dao.mapper.UserMapper;
 import net.octacomm.sample.domain.Construction;
 import net.octacomm.sample.domain.ConstructionSetting;
 import net.octacomm.sample.domain.Device;
@@ -91,6 +92,9 @@ public class ReportController{
 	@Autowired
 	protected ConstructionMapper constructionMapper;
 	
+	@Autowired
+	private UserMapper userMapper;
+
 	@Autowired
 	private ExcelSignroomMapper excelSignroomMapper;
 	
@@ -144,6 +148,9 @@ public class ReportController{
 		totalConstruction = mapper.getCount(param);
 		
 		List<ReportOneLine> domainList = extensivePileUsage == 0 ? mapper.getReportOneLineListByParam(page.getStartRow(), page.getPageSize(), param) : mapper.getReportOneLineExtensivePileUsageListByParam(page.getStartRow(), page.getPageSize(), param);
+		List<ReportOneLine> summaryList = extensivePileUsage == 0
+				? mapper.getReportOneLineListByParam(0, Integer.MAX_VALUE, param)
+				: mapper.getReportOneLineExtensivePileUsageListByParam(0, Integer.MAX_VALUE, param);
 		if (param.getDuplicateFilter() != null && !param.getDuplicateFilter().trim().isEmpty()) {
 			List<ReportOneLine> allReports = extensivePileUsage == 0
 					? mapper.getReportOneLineListByParam(0, Integer.MAX_VALUE, param)
@@ -161,6 +168,7 @@ public class ReportController{
 			int from = Math.min(page.getStartRow(), filtered.size());
 			int to = Math.min(from + page.getPageSize(), filtered.size());
 			domainList = filtered.subList(from, to);
+			summaryList = filtered;
 		}
 		
 		int rownum = (totalCount + 1) - page.getStartRow();
@@ -209,6 +217,7 @@ public class ReportController{
 		model.addAttribute("param", param);
 		model.addAttribute("page", page);
 		model.addAttribute("domainList", domainList);
+		model.addAttribute("summaryList", summaryList);
 		model.addAttribute("isBig", isBig);
 		model.addAttribute("extensivePileUsage", extensivePileUsage);
 		addOptionalColumnFlags(model, domainList);
@@ -424,12 +433,18 @@ public class ReportController{
 		return "수정";
 	}
 
-	// 수정자 표시 추가 (TB_HISTORY.userId로 구분)
+	// 이력의 userId로 로그인 계정 name을 조회해 표시
 	private String historyModifierLabel(String userId) {
-		if ("admin".equalsIgnoreCase(userId) || "yujin".equalsIgnoreCase(userId) || "jiyun".equalsIgnoreCase(userId) || "hjlee".equalsIgnoreCase(userId)) {
-			return "슈퍼관리자";
+		if (userId == null || userId.trim().isEmpty()) {
+			return "";
 		}
-		return "관리자";
+		Construction userParam = new Construction();
+		userParam.setUserId(userId);
+		Construction user = userMapper.getUser(userParam);
+		if (user != null && user.getName() != null && !user.getName().trim().isEmpty()) {
+			return user.getName();
+		}
+		return userId;
 	}
 
 	/**
