@@ -539,6 +539,30 @@
 	var initIndex = 0;
 	
 	$(document).ready( function() {
+		var penetrationInputSelector = 'input[name^="penetrations["], input[name="penetrations"]';
+		$(penetrationInputSelector).attr({
+			'inputmode': 'decimal',
+			'pattern': '(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+)'
+		});
+
+		$(document).on('input', penetrationInputSelector, function() {
+			var value = $(this).val() || '';
+			value = value.replace(/[^0-9.]/g, '');
+			value = value.replace(/(\..*)\./g, '$1');
+			$(this).val(value);
+		});
+
+		$(document).on('blur', penetrationInputSelector, function() {
+			var value = ($(this).val() || '').trim();
+			if (value === '.') {
+				$(this).val('');
+			} else if (value.indexOf('.') === 0) {
+				$(this).val('0' + value);
+			} else if (value.slice(-1) === '.') {
+				$(this).val(value.slice(0, -1));
+			}
+		});
+
 		
 		
 	    $('#submitBtn').click( function() {
@@ -3553,6 +3577,26 @@
 				</c:choose>				
 					
 						<c:forEach var="domain" items="${domainList}"  varStatus="status">
+							<c:set var="safePeOne" value="${domain.peOne}"/>
+							<c:set var="safeManagedStandard" value="${domain.managedStandard}"/>
+							<c:if test="${empty safePeOne or safePeOne eq '.' or safePeOne eq 'null'}">
+								<c:set var="safePeOne" value="0"/>
+							</c:if>
+							<c:if test="${empty safeManagedStandard or safeManagedStandard eq '.' or safeManagedStandard eq 'null'}">
+								<c:set var="safeManagedStandard" value="0"/>
+							</c:if>
+							<c:if test="${fn:startsWith(safePeOne, '.')}">
+								<c:set var="safePeOne" value="0${safePeOne}"/>
+							</c:if>
+							<c:if test="${fn:endsWith(safePeOne, '.')}">
+								<c:set var="safePeOne" value="${fn:substring(safePeOne, 0, fn:length(safePeOne) - 1)}"/>
+							</c:if>
+							<c:if test="${fn:startsWith(safeManagedStandard, '.')}">
+								<c:set var="safeManagedStandard" value="0${safeManagedStandard}"/>
+							</c:if>
+							<c:if test="${fn:endsWith(safeManagedStandard, '.')}">
+								<c:set var="safeManagedStandard" value="${fn:substring(safeManagedStandard, 0, fn:length(safeManagedStandard) - 1)}"/>
+							</c:if>
 						<!--  리스트에서 해당 줄 옆에 램프 키기 : tr에 클래스 lampOn(빨간색) 또는 lampOn-b(파란색)  추가 -->
 							<c:choose>
 								<c:when test="${domain.isDel == 1}">
@@ -3980,7 +4024,7 @@
 									<c:choose>
 										<c:when test="${isBig > 0}">
 											<c:choose>
-												<c:when test="${domain.peOne + 0 >= domain.managedStandard + 0}">
+												<c:when test="${safePeOne + 0 >= safeManagedStandard + 0}">
 													<td style="background-color: red; color: white;">
 												</c:when>
 												<c:otherwise>
@@ -4109,7 +4153,7 @@
 										</c:when>
 										<c:otherwise>
 											<c:choose>
-												<c:when test="${domain.peOne + 0 >= domain.managedStandard + 0}">
+												<c:when test="${safePeOne + 0 >= safeManagedStandard + 0}">
 													<td style="background-color: red; color: white;">
 												</c:when>
 												<c:otherwise>

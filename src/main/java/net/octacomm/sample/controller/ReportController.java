@@ -1254,6 +1254,18 @@ public class ReportController{
 	@Transactional
 	@RequestMapping(value = "/update/report", method = RequestMethod.POST)
 	public boolean updateReport(@RequestBody UpdateReport report, HttpSession session) {
+		boolean hasInvalidPenetration = false;
+		if (report.getPenetrations() != null) {
+			for (Penetration penetration : report.getPenetrations()) {
+				if (penetration.hasInvalidValue()) {
+					hasInvalidPenetration = true;
+					break;
+				}
+			}
+		}
+		if (report.hasInvalidDepthInput() || hasInvalidPenetration) {
+			return false;
+		}
 		
 		
 		/**report.setUltimateBearingCapacity(String.valueOf(calDanish(report)));

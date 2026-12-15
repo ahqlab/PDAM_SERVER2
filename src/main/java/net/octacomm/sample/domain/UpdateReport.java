@@ -34,6 +34,7 @@ public class UpdateReport implements Domain {
 	private String pileNo;
 	//천공깊이
 	private String drillingDepth;
+	private boolean invalidDepthInput;
 	//천공깊이
 	private String directDrillingDepth;
 	//전석층천공
@@ -258,12 +259,9 @@ public class UpdateReport implements Domain {
 		return drillingDepth;
 	}
 	public void setDrillingDepth(String drillingDepth) {
-		try {
-			Float.parseFloat(drillingDepth);
-			this.drillingDepth = drillingDepth;
-		}catch (NullPointerException e) {
-			e.printStackTrace();
-		}
+		invalidDepthInput = drillingDepth != null && !isValidDecimal(drillingDepth);
+		this.drillingDepth = drillingDepth == null ? null
+				: (isValidDecimal(drillingDepth) ? drillingDepth.trim() : null);
 	}
 	
 	public String getHammaT() {
@@ -303,14 +301,18 @@ public class UpdateReport implements Domain {
 		return intrusionDepth;
 	}
 	public void setIntrusionDepth(String intrusionDepth) {
-		try {
-			Float.parseFloat(intrusionDepth);
-			this.intrusionDepth = intrusionDepth;
-		}catch (NullPointerException e) {
-			e.printStackTrace();
-		}
+		invalidDepthInput = invalidDepthInput || intrusionDepth != null && !isValidDecimal(intrusionDepth);
+		this.intrusionDepth = intrusionDepth == null ? null
+				: (isValidDecimal(intrusionDepth) ? intrusionDepth.trim() : null);
 	}
 
+	public boolean hasInvalidDepthInput() {
+		return invalidDepthInput;
+	}
+
+	private boolean isValidDecimal(String value) {
+		return value == null || value.isEmpty() || value.trim().matches("\\d+(\\.\\d+)?");
+	}
     // 계산 표시값이나 레거시 NULL을 0으로 바꾸어 저장하지 않는다.
     @org.codehaus.jackson.annotate.JsonIgnore
     public Float getStoredGongSac() {
