@@ -26,6 +26,20 @@ $(function(){
 });
 
 </script>
+<script type="text/javascript">
+(function () {
+	var selector = 'input[name="drillingDepth"], input[name="intrusionDepth"], input[name^="penetrations["]';
+	document.addEventListener('input', function (event) {
+		var input = event.target;
+		if (!input.matches || !input.matches(selector)) return;
+		var value = String(input.value || '').replace(/\s+/g, '').replace(/[^0-9.]/g, '');
+		var dot = value.indexOf('.');
+		if (dot !== -1) value = value.slice(0, dot + 1) + value.slice(dot + 1).replace(/\./g, '');
+		if (value.charAt(0) === '.') value = '0' + value;
+		input.value = value;
+	});
+}());
+</script>
 <body>
 	<!--wrap-->
 	<div id="warp" class="builder">

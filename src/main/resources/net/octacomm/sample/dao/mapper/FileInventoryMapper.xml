@@ -7,10 +7,10 @@
         <where>
         	A.constructionIdx = ${param.constructionIdx} 
         	<if test="param.searchField != null and param.searchField != '' and param.searchWord != null and param.searchWord != ''">
-       			AND ${param.searchField} like '%${param.searchWord}%'
+			AND A.${param.searchField} like '%${param.searchWord}%'
        		</if>
        		<if test="param.startDate != null and param.startDate != '' and param.endDate != null and param.endDate != ''">
-       			AND registDate between  #{param.startDate}  and  #{param.endDate} 
+       				AND A.registDate between  #{param.startDate}  and  #{param.endDate} 
        		</if>
        </where>
 	</sql>
