@@ -982,11 +982,11 @@ public class ReportAllController{
 	}
 
 	private void enablePreciseGongSacForTargetDevice(List<ReportOneLine> domainList, int constructionIdx) {
-		if (constructionIdx != 2047 || domainList == null) {
+		if ((constructionIdx != 2047 && constructionIdx != 2242) || domainList == null) {
 			return;
 		}
 		for (ReportOneLine domain : domainList) {
-			if (domain.getDeviceIdx() == 3484) {
+			if (constructionIdx == 2242 || domain.getDeviceIdx() == 3484) {
 				domain.setPreciseStoredGongSac(true);
 			}
 		}

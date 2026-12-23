@@ -2287,7 +2287,7 @@
 	function isThreeDecimalGongSacTarget() {
 		var constructionIdx = Number('${param.constructionIdx}') || Number('${sessionInfo.constructionIdx}');
 		var deviceIdx = Number('${param.id}') || Number($('input[name="deviceIdx"]').first().val() || 0);
-		return constructionIdx === 2047 && deviceIdx === 3484;
+		return constructionIdx === 2242 || (constructionIdx === 2047 && deviceIdx === 3484);
 	}
 
 	function prepareCopyGongSacInput() {
@@ -3992,7 +3992,7 @@
 											</c:when>
 											<c:otherwise>
 												<c:choose>
-													<c:when test="${(sessionInfo.constructionIdx == 2047 or param.constructionIdx == 2047) and domain.deviceIdx == 3484}">
+													<c:when test="${sessionInfo.constructionIdx == 2242 or param.constructionIdx == 2242 or ((sessionInfo.constructionIdx == 2047 or param.constructionIdx == 2047) and domain.deviceIdx == 3484)}">
 														<c:choose>
 															<c:when test="${domain.storedGongSac != null}">
 																<fmt:formatNumber value="${domain.storedGongSac}" pattern="0.000" var="gongSacDisplay" />
