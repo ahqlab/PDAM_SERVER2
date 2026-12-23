@@ -9,6 +9,15 @@
         	<if test="param.searchField != null and param.searchField != '' and param.searchWord != null and param.searchWord != ''">
        			and ${param.searchField} like '%${param.searchWord}%'
        		</if>
+			<if test="param.busanSiteOnly">
+				AND EXISTS (
+					SELECT 1
+					FROM TB_CONSTRUCTION c
+					WHERE c.groupIdx = idx
+					  AND c.isDel = 0
+					  AND (c.address LIKE '%부산%' OR c.address LIKE '%경남%' OR c.address LIKE '%경상남도%')
+				)
+			</if>
        </where>
 	</sql>
 	

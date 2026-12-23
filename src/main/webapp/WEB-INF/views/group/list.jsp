@@ -110,6 +110,14 @@ function checkDuplicateGroupName(){
 							</div>
 							<button type="button" id="resetBtn" class="btnAll" onclick="resetGroup();">전체</button>
 						</div>
+						<c:if test="${canUseBusanSiteFilter}">
+						<div class="filterArea groupFilterArea">
+							<label class="filterChip" for="busanSiteOnly">
+								<input type="checkbox" id="busanSiteOnly" />
+								<span class="chipText">부산 & 경남 현장</span>
+							</label>
+						</div>
+						</c:if>
 					</div>
 				</form:form>
 				<!--//검색-->
@@ -492,6 +500,69 @@ function checkDuplicateGroupName(){
 }
 @keyframes groupSpin{ to{ transform:rotate(360deg); } }
 
+.TopContArea .searchArea:has(.groupFilterArea) {
+	display:block;
+}
+.TopContArea .searchArea:has(.groupFilterArea) .searchArea01 {
+	width:100%;
+}
+.TopContArea .searchArea:has(.groupFilterArea) .searchArea01 .searchin {
+	width:360px;
+	flex:0 0 360px;
+	box-sizing:border-box;
+}
+.groupFilterArea {
+	display:flex;
+	align-items:center;
+	flex-wrap:wrap;
+	gap:10px;
+	width:100%;
+	box-sizing:border-box;
+	margin-top:20px;
+	padding-top:18px;
+	border-top:1px solid rgba(255,255,255,0.25);
+}
+.groupFilterArea .filterChip {
+	display:inline-flex;
+	align-items:center;
+	gap:7px;
+	margin:0;
+	padding:8px 15px;
+	border-radius:20px;
+	background:rgba(255,255,255,0.12);
+	border:1px solid rgba(255,255,255,0.4);
+	color:#fff;
+	font-size:15px;
+	line-height:1;
+	cursor:pointer;
+	user-select:none;
+	transition:background .15s, color .15s, border-color .15s;
+}
+.groupFilterArea .filterChip:hover { background:rgba(255,255,255,0.22); }
+.groupFilterArea .filterChip input[type="checkbox"] {
+	width:16px;
+	height:16px;
+	margin:0;
+	accent-color:#077b9c;
+	cursor:pointer;
+	flex-shrink:0;
+}
+.groupFilterArea .filterChip:has(input:checked) {
+	background:#fff;
+	border-color:#fff;
+	color:#077b9c;
+	font-weight:700;
+}
+@media (max-width:1023px){
+	.groupFilterArea{gap:8px 6px;padding-top:12px;margin-top:15px;}
+	.groupFilterArea .filterChip{padding:6px 12px;font-size:13px;white-space:nowrap;}
+	.TopContArea .searchArea:has(.groupFilterArea) .searchArea01 .searchin{
+		width:auto;
+		flex:1 1 auto;
+		min-width:0;
+	}
+}
+
 /* 검색영역 '전체' 버튼 (검색 아이콘 버튼과 높이/모서리 통일) */
 .btnAll{
 	height:50px;
@@ -549,6 +620,12 @@ function checkDuplicateGroupName(){
 			return String(g.groupName || '').toLowerCase().indexOf(keyword) !== -1;
 		});
 	}
+
+	$('#busanSiteOnly').on('change', function(){
+		currentPage = 1;
+		try { sessionStorage.setItem('groupBusanSiteOnly', this.checked ? 'true' : 'false'); } catch(e){}
+		loadGroupList();
+	});
 
 	function countBox(icon, label, value){
 		return '<div class="CountBox01">'
@@ -648,20 +725,28 @@ function checkDuplicateGroupName(){
 	// 전체: 검색어를 지우고 전체 목록을 1페이지부터 표시
 	window.resetGroup = function(){
 		$('#searchWord').val('');
+		$('#busanSiteOnly').prop('checked', false);
 		currentPage = 1;
 		try {
 			sessionStorage.setItem('groupCurrentPage', 1);
 			sessionStorage.removeItem('groupSearchWord');
+			sessionStorage.removeItem('groupBusanSiteOnly');
 		} catch(e){}
-		renderList();
+		loadGroupList();
 	};
 
 	window.loadGroupList = function(){
+		try {
+			var savedBusan = sessionStorage.getItem('groupBusanSiteOnly');
+			if(savedBusan !== null) $('#busanSiteOnly').prop('checked', savedBusan === 'true');
+		} catch(e){}
 		// 전체 집계 조회에 시간이 걸리므로 로딩 표시 (CSS 스피너)
 		$('#groupList').html('<li style="padding:40px;text-align:center;color:#999;list-style:none;">'
 			+ '<span class="groupSpinner"></span> 목록을 불러오는 중입니다...</li>');
 		$('#groupPagination').html('');
-		$.getJSON(ctx + '/group/ajax/list', function(data){
+		$.getJSON(ctx + '/group/ajax/list', {
+			busanSiteOnly: $('#busanSiteOnly').prop('checked')
+		}, function(data){
 			allGroupData = data || [];
 			// 뒤로가기 등으로 재진입 시 이전 검색어/페이지 복원
 			var savedWord = null, savedPage = null;
