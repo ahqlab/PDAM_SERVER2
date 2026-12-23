@@ -744,7 +744,7 @@ function setGroupName(){
 						<li class="ccard">
 							<div class="ccard-headWrap">
 								<div class="ccard-head">
-									<span class="ccard-date">${domain.createDate}</span>
+									<span class="ccard-date">${domain.createDate}&nbsp;&nbsp;<span>|</span>&nbsp;&nbsp;<span>공정률</span>&nbsp;&nbsp;${domain.processRate}&nbsp;&nbsp;%</span>
 									<a class="ccard-name" href="${pageContext.request.contextPath}/device/list?constructionIdx=${domain.id}">
 										<c:choose>
 											<c:when test="${sessionInfo.userId eq 'ji2177'}">

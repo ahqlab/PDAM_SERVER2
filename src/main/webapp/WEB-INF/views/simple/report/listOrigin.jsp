@@ -1,5 +1,16 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ include file="/WEB-INF/views/common/tagLib.jsp" %>
+<script>
+document.addEventListener('input', function (event) {
+	if (!event.target.matches('input[name^="penetrations["], input[name="drillingDepth"], input[name="intrusionDepth"]')) return;
+	var value = event.target.value;
+	if (/^\d*(\.\d*)?$/.test(value)) {
+		event.target.dataset.lastValidValue = value;
+	} else {
+		event.target.value = event.target.dataset.lastValidValue || '';
+	}
+});
+</script>
 <script type="text/javascript">
 $(document).ready( function() {
     $('#submitBtn').click( function() {

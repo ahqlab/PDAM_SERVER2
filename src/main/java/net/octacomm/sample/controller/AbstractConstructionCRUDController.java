@@ -9,10 +9,13 @@ import javax.servlet.http.HttpSession;
 import net.octacomm.logger.Log;
 import net.octacomm.sample.dao.CRUDMapper;
 import net.octacomm.sample.dao.mapper.GroupMapper;
+import net.octacomm.sample.dao.mapper.ReportMapper;
+import net.octacomm.sample.dao.mapper.TotalWorkQuantityMapper;
 import net.octacomm.sample.domain.Construction;
 import net.octacomm.sample.domain.Domain;
 import net.octacomm.sample.domain.DomainParam;
 import net.octacomm.sample.domain.SessionInfo;
+import net.octacomm.sample.domain.TotalWorkQuantity;
 import net.octacomm.sample.utils.ConstructionPagination;
 import net.octacomm.sample.utils.Pagination;
 
@@ -52,6 +55,12 @@ public abstract class AbstractConstructionCRUDController<M extends CRUDMapper<D,
 
 	protected M mapper;
 
+	@Autowired
+	private TotalWorkQuantityMapper totalWorkQuantityMapper;
+
+	@Autowired
+	private ReportMapper reportMapper;
+
 	@RequestMapping(value = URL_LIST)
 	public void list(Model model, @ModelAttribute("domainParam") P param, BindingResult result, HttpSession session) {
 	
@@ -80,6 +89,14 @@ public abstract class AbstractConstructionCRUDController<M extends CRUDMapper<D,
 		}
 		
 		List<D> domainList = mapper.getListByParam(page.getStartRow(), page.getPageSize(), param);
+		for (D domain : domainList) {
+			Construction construction = (Construction) domain;
+			TotalWorkQuantity totalWorkQuantity = totalWorkQuantityMapper.get(construction.getId());
+			if (totalWorkQuantity != null && totalWorkQuantity.getQuantity() > 0) {
+				int executedQuantity = reportMapper.getCountByConstruction(construction.getId());
+				construction.setProcessRate((int) ((double) executedQuantity / totalWorkQuantity.getQuantity() * 100.0));
+			}
+		}
 	
 		logger.debug("Domain List Size : {}", domainList.size());
 		

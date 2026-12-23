@@ -16,4 +16,6 @@ public class GroupParam extends DomainParam {
 	private String startDate;
 	
 	private String endDate;
+
+	private boolean busanSiteOnly;
 }

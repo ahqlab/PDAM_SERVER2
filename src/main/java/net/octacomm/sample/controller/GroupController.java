@@ -50,10 +50,27 @@ public class GroupController extends AbstractGroupCRUDController<GroupMapper, Gr
 	// 클라이언트 사이드 페이징용: 집계 필드 포함 전체 시공사 목록을 JSON으로 반환
 	@ResponseBody
 	@RequestMapping(value = "/ajax/list", method = RequestMethod.GET)
-	public List<Group> ajaxList(HttpSession session) {
+	public List<Group> ajaxList(
+			@RequestParam(value = "busanSiteOnly", defaultValue = "false") boolean busanSiteOnly,
+			HttpSession session) {
 		GroupParam param = new GroupParam();
-		param.setRole((int) session.getAttribute("role"));
+		Integer role = (Integer) session.getAttribute("role");
+		param.setRole(role == null ? -1 : role);
+		param.setBusanSiteOnly(canUseBusanSiteFilter(session) && busanSiteOnly);
 		return mapper.getListByParam(0, Integer.MAX_VALUE, param);
+	}
+
+	private boolean canUseBusanSiteFilter(HttpSession session) {
+		Integer role = (Integer) session.getAttribute("role");
+		Integer originalRole = (Integer) session.getAttribute("originalRole");
+		if (Integer.valueOf(5).equals(originalRole)) {
+			Object constructionId = session.getAttribute("constructionIdx");
+			return "2239".equals(String.valueOf(constructionId));
+		}
+		if (Integer.valueOf(0).equals(role)) {
+			return true;
+		}
+		return false;
 	}
 
 	@ResponseBody
@@ -138,6 +155,7 @@ public class GroupController extends AbstractGroupCRUDController<GroupMapper, Gr
 	@ModelAttribute
 	public void setActiveMenu(Model model, HttpSession session) {
 		int role = (Integer) session.getAttribute("role");
+		model.addAttribute("canUseBusanSiteFilter", canUseBusanSiteFilter(session));
 		if(role > 0) {
 			model.addAttribute("menuIndex", 1);
 		}else{
