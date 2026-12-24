@@ -259,9 +259,15 @@ public class UpdateReport implements Domain {
 		return drillingDepth;
 	}
 	public void setDrillingDepth(String drillingDepth) {
-		invalidDepthInput = drillingDepth != null && !isValidDecimal(drillingDepth);
-		this.drillingDepth = drillingDepth == null ? null
-				: (isValidDecimal(drillingDepth) ? drillingDepth.trim() : null);
+		if (drillingDepth == null) {
+			invalidDepthInput = false;
+			this.drillingDepth = "0";
+			return;
+		}
+		String normalized = normalizeDepth(drillingDepth);
+		boolean valid = normalized != null && isValidDecimal(normalized);
+		invalidDepthInput = !valid;
+		this.drillingDepth = valid ? normalized : "0";
 	}
 	
 	public String getHammaT() {
@@ -300,11 +306,54 @@ public class UpdateReport implements Domain {
 	public String getIntrusionDepth() {
 		return intrusionDepth;
 	}
+
 	public void setIntrusionDepth(String intrusionDepth) {
-		invalidDepthInput = invalidDepthInput || intrusionDepth != null && !isValidDecimal(intrusionDepth);
-		this.intrusionDepth = intrusionDepth == null ? null
-				: (isValidDecimal(intrusionDepth) ? intrusionDepth.trim() : null);
-	}
+		if (intrusionDepth == null) {
+            this.intrusionDepth = "0";
+            return;
+        }
+        String normalized = normalizeDepth(intrusionDepth);
+        boolean valid = normalized != null && isValidDecimal(normalized);
+        invalidDepthInput = invalidDepthInput || !valid;
+        this.intrusionDepth = valid ? normalized : null;
+    }
+
+    private String normalizeDepth(String raw) {
+        StringBuilder sb = new StringBuilder();
+        boolean hasDot = false;
+        boolean hasFractionDigit = false;
+
+        for (int i = 0; i < raw.length(); i++) {
+            char c = raw.charAt(i);
+            if (c >= '0' && c <= '9') {
+                // 소수점 첫째 자리 이후 숫자는 무시 (예: 1.11 -> 1.1)
+                if (hasDot && hasFractionDigit) {
+                    continue;
+                }
+                sb.append(c);
+                if (hasDot) {
+                    hasFractionDigit = true;
+                }
+            } else if (c == '.' && !hasDot) {
+                // 첫 번째 소수점만 허용, 이후 소수점은 무시 (예: 1.1.1 -> 1.1, 1..2 -> 1.2)
+                hasDot = true;
+                sb.append(c);
+            }
+            // 앞/뒤/중간 공백(탭, 줄바꿈, 전각 공백 포함), 문자, 기호는 모두 무시
+        }
+
+        String result = sb.toString();
+        if (result.isEmpty() || ".".equals(result)) {
+            return null;
+        }
+        if (result.startsWith(".")) {
+            result = "0" + result;
+        }
+        if (result.endsWith(".")) {
+            result = result + "0";
+        }
+        return result;
+    }
 
 	public boolean hasInvalidDepthInput() {
 		return invalidDepthInput;
