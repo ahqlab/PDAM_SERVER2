@@ -1478,7 +1478,6 @@ public class ReportController{
 		if (original == null) {
 			return;
 		}
-		report.setIntrusionDepth(original.getIntrusionDepth());
 		report.setAvgPenetrationValue(original.getAvgPenetrationValue());
 		report.setTotalPenetrationValue(original.getTotalPenetrationValue());
 	}

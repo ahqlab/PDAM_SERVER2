@@ -540,9 +540,29 @@
 	
 	$(document).ready( function() {
 		var penetrationInputSelector = 'input[name^="penetrations["], input[name="penetrations"]';
+		var numericReportInputSelector = penetrationInputSelector
+			+ ', input[name="hammaT"]'
+			+ ', input[name="fallMeter"]'
+			+ ', input[name="managedStandard"]'
+			+ ', input[name="gongSac"]'
+			+ ', input[name="drillingDepth"]'
+			+ ', input[name="intrusionDepth"]'
+			+ ', input[name^="piece["]'
+			+ ', input[name="piece"]';
+		var noWhitespaceReportInputSelector =
+			'input[name="machineType"], input[name="pileType"], input[name="method"],'
+			+ ' input[name="location"], input[name="pileNo"], input[name="pileStandard"]';
 		$(penetrationInputSelector).attr({
 			'inputmode': 'decimal',
 			'pattern': '(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+)'
+		});
+		$(numericReportInputSelector).attr({
+			'inputmode': 'decimal',
+			'pattern': '(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+)'
+		});
+
+		$(document).on('input', noWhitespaceReportInputSelector, function() {
+			$(this).val(($(this).val() || '').replace(/^\s+|\s+$/g, ''));
 		});
 
 		$(document).on('input', penetrationInputSelector, function() {
@@ -552,14 +572,25 @@
 			$(this).val(value);
 		});
 
-		$(document).on('blur', penetrationInputSelector, function() {
+		$(document).on('input', numericReportInputSelector, function() {
+			var value = $(this).val() || '';
+			value = value.replace(/[^0-9.]/g, '');
+			var firstDot = value.indexOf('.');
+			if (firstDot !== -1) {
+				value = value.substring(0, firstDot + 1)
+					+ value.substring(firstDot + 1).replace(/\./g, '');
+			}
+			$(this).val(value);
+		});
+
+		$(document).on('blur', numericReportInputSelector, function() {
 			var value = ($(this).val() || '').trim();
 			if (value === '.') {
 				$(this).val('');
 			} else if (value.indexOf('.') === 0) {
 				$(this).val('0' + value);
 			} else if (value.slice(-1) === '.') {
-				$(this).val(value.slice(0, -1));
+				$(this).val(value + '0');
 			}
 		});
 
